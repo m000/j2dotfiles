@@ -1,2 +1,2 @@
 setuptools
-git+https://github.com/m000/jj2cli.git@heresy-refactor#egg=jj2cli
+git+https://github.com/m000/jj2cli.git@master-next#egg=jj2cli
