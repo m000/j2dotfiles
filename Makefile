@@ -18,6 +18,10 @@ J2_OPTS     = --undefined=normal --template-dir . --filters jinja/filters.py --t
 # Enable secondary expansion, used by the generic recipes.
 .SECONDEXPANSION:
 
+# Delete a target that a failing recipe has changed, such as a partly copied file,
+# so that the next make builds it again. jj2 -o writes only after rendering succeeds.
+.DELETE_ON_ERROR:
+
 # Configuration variables, affecting the processing of templates.
 OUTDIR          = output
 TPLDIR          = tpl/m000
@@ -82,8 +86,7 @@ J2_DEPS = $(wildcard include/*.inc include/tools/*.inc jinja/*.py) pyproject.tom
 
 $(OUTDIR)/%: $$(subst /.,/_,$(TPLDIR)/%.j2) $(CONFIG) $(J2_DEPS)
 	$(make_target_dir)
-	@test -d $(@D) || $(MKDIR) $(@D)
-	$(J2) $(J2_OPTS) $(<) $(CONFIG) > $(@)
+	$(J2) $(J2_OPTS) -o $(@) $(<) $(CONFIG)
 
 $(OUTDIR)/%: $$(subst /.,/_,$(TPLDIR)/%) $(CONFIG)
 	$(make_target_dir)
