@@ -1,13 +1,10 @@
 apt-get update
-apt-get install zsh git openssh-client python3-virtualenv jq make
+apt-get install zsh git openssh-client jq make
+curl -LsSf https://astral.sh/uv/install.sh | sh
 
 ssh-keygen -t ed25519
 
 install ohmyzsh
-
-virtualenv -p python3 pyenv
-. ./pyenv/bin/activate
-pip install -r requirements.txt 
 
 make
 

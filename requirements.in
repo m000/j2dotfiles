@@ -1,2 +1,0 @@
-setuptools
-git+https://github.com/m000/jj2cli.git@master-next#egg=jj2cli

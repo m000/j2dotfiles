@@ -5,8 +5,8 @@ DIFF        = diff --color=always
 GREP        = grep
 RSYNC       = rsync
 RSYNC_OPTS  = -avhi -c --no-t
-J2          = j2
-J2_OPTS     = --undefined=normal --filters j2_filters.py --tests j2_tests.py --
+J2          = uv run --locked jj2
+J2_OPTS     = --undefined=normal --template-dir . --filters jinja/filters.py --tests jinja/tests.py
 
 # rsync options note:
 #   -h      -> human readable

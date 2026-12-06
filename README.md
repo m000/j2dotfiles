@@ -6,8 +6,8 @@ yet customizable environment on different hosts.
 ## How it works
 j2dotfiles compiles the dot files from [Jinja2](http://jinja.pocoo.org/)
 templates and host-specific configuration files.
-Jinja2 is invoked via the [j2cli](https://github.com/m000/j2cli)<sup>1</sup>
-command-line wrapper.
+Jinja2 is invoked via the [jj2](https://github.com/m000/jj2) command-line tool,
+which [uv](https://docs.astral.sh/uv/) installs in a local environment.
 The dot files templates are first rendered in a local directory
 (default: `output`) and then copied to your home directory using
 [rsync](https://rsync.samba.org/). This allows for inspection of
@@ -17,9 +17,7 @@ The process is automated using [GNU Make](https://www.gnu.org/software/make/).
 ## How to use it
 
 ### New host
-python3
-python3-virtualenv
-python3-pip
+uv
 zsh
 jq ?
 git
@@ -27,13 +25,10 @@ git
 
 TBA
 ```
-apt-get install zsh git openssh-client python3-virtualenv jq make
+apt-get install zsh git openssh-client jq make
+curl -LsSf https://astral.sh/uv/install.sh | sh
 
 ssh-keygen -t ed25519
-
-virtualenv -p python3 pyenv
-. ./pyenv/bin/activate
-pip install -r requirements.txt 
 
 make
 
@@ -48,18 +43,10 @@ run
 
 
 ### Python environment
-Install the required Python packages in a local environment:
-```
-virtualenv .dotfiles_pyenv
-. ./.dotfiles_pyenv/bin/activate
-pip install -r requirements.txt
-```
-
-Then each time you want to update your dot files, you only
-need to activate the environment:
-```
-. ./.dotfiles_pyenv/bin/activate
-```
+The Makefile runs jj2 with `uv run`. On the first run, uv creates a local
+environment (`.venv`) with the versions in `uv.lock`; there is nothing to
+activate. To update jj2 and its dependencies, change `pyproject.toml` and run
+`uv lock --upgrade`.
 
 ### Common Makefile targets
 * **all**: Compile all dot files in the output dir.
@@ -67,8 +54,6 @@ need to activate the environment:
 * **copy-dry**: See what files will be copied to your home directory.
 * **copy-real**: Copy the generated files to your home directory.
 * **diff**: See the differences between generated and installed dot files.
-
-<sup>1</sup> [j2cli](https://github.com/kolypto/j2cli)
 
 ### Resources
 * [Jinja2 Template Designer Documentation](http://jinja.pocoo.org/docs/dev/templates/)

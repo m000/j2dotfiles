@@ -3,3 +3,4 @@ output/
 *pyenv/
 .*pyenv/
 .*.sw?
+.venv/
