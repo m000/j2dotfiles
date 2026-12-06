@@ -1,12 +1,5 @@
-# -*- coding: utf-8 -*-
 import os
-import sys
-
-assert sys.version_info >= (2,5), "Need at least Python 2.5."
-if sys.version_info < (3,0):
-    from shutilwhich import which
-else:
-    from shutil import which
+from shutil import which
 
 ### Tests ###########################################################
 def exists(p):

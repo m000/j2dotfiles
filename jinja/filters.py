@@ -1,15 +1,6 @@
-# -*- coding: utf-8 -*-
-import os
-import sys
-import pipes
 import itertools
-from functools import partial
-
-assert sys.version_info >= (2,5), "Need at least Python 2.5."
-if sys.version_info < (3,0):
-    from shutilwhich import which
-else:
-    from shutil import which
+import os
+from shutil import which
 
 # Check ansible's extra filters for inspiration:
 #   https://github.com/ansible/ansible/tree/devel/lib/ansible/plugins/filter
@@ -22,10 +13,7 @@ path_expand = lambda p: os.path.expandvars(os.path.expanduser(p)),
 path_join = lambda l: None if not all(l) else os.path.join(*l)
 
 ### Shell filters ###################################################
-#sh_expand = lambda s: os.path.expandvars(os.path.expanduser(s))
-#sh_expanduser = os.path.expanduser
-#sh_expandvars = os.path.expandvars
-#sh_quote = pipes.quote
+# sh_quote, sh_expand, sh_expanduser and sh_expandvars are built into jj2.
 
 ### Debug filters ###################################################
 debug_type = lambda x: type(x)
