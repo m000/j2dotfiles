@@ -75,7 +75,12 @@ endif
 make_target_dir=@test -d $(@D) || $(MKDIR) $(@D)
 
 ### Generic recipes #################################################
-$(OUTDIR)/%: $$(subst /.,/_,$(TPLDIR)/%.j2) $(CONFIG) $(wildcard include/*.inc)
+# Templates depend on everything that can change their output.
+# XXX: Over-approximates the dependencies of each template. Use the depfile of jj2
+#   when it has one (https://github.com/m000/jj2/issues/10).
+J2_DEPS = $(wildcard include/*.inc include/tools/*.inc jinja/*.py) pyproject.toml uv.lock
+
+$(OUTDIR)/%: $$(subst /.,/_,$(TPLDIR)/%.j2) $(CONFIG) $(J2_DEPS)
 	$(make_target_dir)
 	@test -d $(@D) || $(MKDIR) $(@D)
 	$(J2) $(J2_OPTS) $(<) $(CONFIG) > $(@)
