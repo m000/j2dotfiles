@@ -43,7 +43,7 @@ endif
 
 # Set host config - mandatory.
 CONFIG_HOST     = config/host_$(KERNEL)_$(HOSTNAME).json
-ifeq ($(realpath $(CONFIG)),)
+ifeq ($(realpath $(CONFIG_HOST)),)
 CONFIG_HOST     = config/host_$(KERNEL)_$(HOSTNAME_SHORT).json
 endif
 ifeq ($(realpath $(CONFIG_HOST)),)
