@@ -21,6 +21,53 @@
 {% endmacro %}
 
 {#
+    Emits the alias or shell function for the alias and shfunc macros below,
+    or a comment when it is skipped.
+#}
+{% macro _shdef(kind, name, cmd, needs, when, nl) %}
+{% set cmd = cmd | trim %}
+{% set needs = cmd.split()[0] if needs is none else needs %}
+{% set needs = [needs] if needs is string else needs %}
+{% if not when %}
+# {{ kind }} {{ name }}: skipped (condition not met){{ nl }}
+{%- elif needs and needs is not installed %}
+# {{ kind }} {{ name }}: skipped ({{ needs | reject("installed") | join(", ") }} not installed){{ nl }}
+{%- elif kind == "function" %}
+function {{ name }} { {{ cmd }} "$@"; }{{ nl }}
+{%- else %}
+alias {{ name }}={{ cmd | sh_quote_tidy }}{{ nl }}
+{%- endif %}
+{% endmacro %}
+
+{#
+    Emits an alias definition, or a comment when the alias is skipped.
+    The command is given either as cmd, or as the body of a call block:
+        {{ alias('slt', 'subl -a') }}
+        {% call alias('json2yaml') %}python3 -c '...'{% endcall %}
+    The body of a call block is not a Jinja2 string, so it needs no escaping.
+    The alias is skipped when:
+      - needs is not installed. needs is one executable or a list of them.
+        It defaults to the first word of the command. Use needs=false for
+        no check, e.g. for executables in a path added later by the rc file.
+      - when is false.
+    Executables are looked up at render time, in the path of make.
+#}
+{% macro alias(name, cmd=None, needs=None, when=True) %}
+{{ _shdef("alias", name, caller() if caller is defined else cmd, needs, when, "\n" if caller is defined else "") }}
+{%- endmacro %}
+
+{#
+    Emits a one-line shell function that runs a command with the arguments
+    of the function appended. Takes the same arguments as the alias macro.
+    Use it for commands that would need nested quotes as an alias: the
+    command appears in the output as written.
+        {% call shfunc('lower') %}tr '[:upper:]' '[:lower:]'{% endcall %}
+#}
+{% macro shfunc(name, cmd=None, needs=None, when=True) %}
+{{ _shdef("function", name, caller() if caller is defined else cmd, needs, when, "\n" if caller is defined else "") }}
+{%- endmacro %}
+
+{#
     Dumps a list of k, v pairs as environment variable definitions.
     We use a list of pairs rather than a dict to preserve order.
 #}

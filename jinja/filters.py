@@ -1,5 +1,6 @@
 import itertools
 import os
+import re
 from shutil import which
 
 # Check ansible's extra filters for inspiration:
@@ -14,6 +15,22 @@ path_join = lambda l: None if not all(l) else os.path.join(*l)
 
 ### Shell filters ###################################################
 # sh_quote, sh_expand, sh_expanduser and sh_expandvars are built into jj2.
+
+def sh_quote_tidy(s):
+    ''' Quotes s for the shell, like sh_quote, in the form that needs the
+        fewest escapes: no quotes, single quotes, or else double quotes.
+    '''
+    s = str(s)
+    dq_special = '\\"$`'
+    n_sq = s.count("'")
+    n_dq = sum(s.count(c) for c in dq_special)
+    if s and not re.search(r'[^\w@%+=:,./-]', s, re.ASCII):
+        return s
+    if n_sq == 0:
+        return "'%s'" % s
+    if n_dq < n_sq and '!' not in s:
+        return '"%s"' % ''.join('\\' + c if c in dq_special else c for c in s)
+    return "\\'".join("'%s'" % p if p else '' for p in s.split("'"))
 
 ### Debug filters ###################################################
 debug_type = lambda x: type(x)
