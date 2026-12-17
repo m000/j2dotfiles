@@ -21,6 +21,7 @@
 {# on mac: sudo ln -s "/Applications/Sublime Text.app/Contents/SharedSupport/bin/subl" /usr/local/bin/ #}
 {{ alias('slt', 'subl -a') }}
 ### misc
+{{ alias('csp', 'claude-session-purge')}}
 {{ alias('uuid4', 'python3 -c "import uuid; print(uuid.uuid4())"') }}
 {% call alias('json2yaml') %}
 python3 -c 'import json, sys, ruamel.yaml as Y; Y.YAML().dump(json.load(sys.stdin), sys.stdout)'
